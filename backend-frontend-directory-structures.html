@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>バックエンド / フロントエンドのアーキテクチャとディレクトリ構造</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #172033;
+      --muted: #5b667a;
+      --line: #d8dee8;
+      --accent: #1f6feb;
+      --accent-soft: #e8f1ff;
+      --code-bg: #111827;
+      --code-text: #e5edf7;
+      --ok: #0f766e;
+      --warn: #a16207;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.75;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .page {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      overflow: auto;
+      padding: 24px;
+      border-right: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    nav h2 {
+      margin: 0 0 16px;
+      font-size: 15px;
+      letter-spacing: .02em;
+    }
+
+    nav ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav li {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+
+    main {
+      width: min(1120px, 100%);
+      padding: 40px 36px 80px;
+    }
+
+    header {
+      margin-bottom: 28px;
+      padding: 28px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 32px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 44px 0 14px;
+      padding-top: 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 30px 0 12px;
+      font-size: 19px;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul {
+      margin: 8px 0 18px 1.25rem;
+      padding: 0;
+    }
+
+    li {
+      margin: 5px 0;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .section {
+      margin-top: 22px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .note {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-soft);
+    }
+
+    .note strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin: 0 6px 6px 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #174ea6;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th,
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #eef2f7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .92em;
+    }
+
+    pre {
+      margin: 14px 0 20px;
+      padding: 16px;
+      overflow-x: auto;
+      border-radius: 8px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      line-height: 1.5;
+    }
+
+    pre code {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 13px;
+    }
+
+    .ok {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .warn {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .page {
+        display: block;
+      }
+
+      nav {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      main {
+        padding: 28px 18px 56px;
+      }
+
+      header,
+      .section {
+        padding: 20px;
+      }
+
+      .grid,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <nav aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#purpose">目的</a></li>
+        <li><a href="#terms">用語と分類ルール</a></li>
+        <li><a href="#backend">Backend</a></li>
+        <li><a href="#fastapi">FastAPI</a></li>
+        <li><a href="#django">Django</a></li>
+        <li><a href="#spring">Spring Boot</a></li>
+        <li><a href="#frontend">Frontend</a></li>
+        <li><a href="#react">React</a></li>
+        <li><a href="#nextjs">Next.js</a></li>
+        <li><a href="#atomic">Atomic Design</a></li>
+        <li><a href="#recommendation">最終推奨</a></li>
+      </ol>
+    </nav>
+
+    <main id="main">
+      <header id="purpose">
+        <h1>バックエンド / フロントエンドのアーキテクチャとディレクトリ構造</h1>
+        <p class="lead">architecture は directory structure そのものではない。architecture の本体は、責務、依存方向、変更時にどこを触るべきかというルールである。ただし、途中参加者や初心者にとっては directory structure が最初の地図になる。</p>
+        <div>
+          <span class="badge">Backend: feature/module first</span>
+          <span class="badge">Frontend: feature-based</span>
+          <span class="badge">Atomic Design: shared/ui 内で使う</span>
+        </div>
+      </header>
+
+      <section class="section" id="terms">
+        <h2>用語と分類ルール</h2>
+        <div class="grid">
+          <div class="note">
+            <strong>feature</strong>
+            機能、または業務上のまとまり。例は <code>auth</code>、<code>users</code>、<code>orders</code>、<code>payments</code>、<code>reports</code>。
+          </div>
+          <div class="note">
+            <strong>use case</strong>
+            feature の中にある具体的な操作・処理単位。例は注文を作成する、注文をキャンセルする、注文一覧を見る。
+          </div>
+          <div class="note">
+            <strong>分割の基準</strong>
+            file が長いこと自体ではなく、変更理由、依存先、再利用範囲、test の切り方が分かれた時に分割する。
+          </div>
+        </div>
+
+        <h3>機械的な分類順</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">判定</th>
+                <th scope="col">Backend の置き場所</th>
+                <th scope="col">Frontend の置き場所</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>HTTP / route / page の入口か</td>
+                <td><code>router</code> / <code>controller</code></td>
+                <td><code>app</code> / <code>pages</code></td>
+              </tr>
+              <tr>
+                <td>特定 feature だけの処理か</td>
+                <td><code>modules/&lt;feature&gt;/service.*</code></td>
+                <td><code>features/&lt;feature&gt;/</code></td>
+              </tr>
+              <tr>
+                <td>request / response の形か</td>
+                <td><code>schemas.*</code> / <code>dto.*</code></td>
+                <td><code>features/&lt;feature&gt;/types.*</code> または <code>shared/types</code></td>
+              </tr>
+              <tr>
+                <td>DB の形か</td>
+                <td><code>model.*</code> / <code>entity.*</code></td>
+                <td>原則 frontend には置かない。必要なら <code>entities/&lt;entity&gt;/types.*</code></td>
+              </tr>
+              <tr>
+                <td>DB query や外部 API access が複雑か</td>
+                <td><code>repository.*</code> / <code>client.*</code></td>
+                <td><code>features/&lt;feature&gt;/api.*</code> または <code>shared/api</code></td>
+              </tr>
+              <tr>
+                <td>業務 rule が濃いか</td>
+                <td><code>domain.*</code></td>
+                <td><code>entities/&lt;entity&gt;/model.*</code> または feature 内の logic</td>
+              </tr>
+              <tr>
+                <td>2 つ以上の feature で自然に使うか</td>
+                <td><code>shared/</code></td>
+                <td><code>shared/</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><code>shared</code> に移すのは、先に 2 つ以上の feature で自然に使うようになってからでよい。先回りして共通化すると、逆に探しにくくなる。</p>
+      </section>
+
+      <section class="section" id="backend">
+        <h2>Backend</h2>
+        <h3>代表的な architecture style</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Style</th>
+                <th scope="col">目的</th>
+                <th scope="col">向いている application</th>
+                <th scope="col">注意点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Layered Architecture</td>
+                <td>controller / service / repository の責務を分ける</td>
+                <td>CRUD、業務 API、管理画面</td>
+                <td>規模が大きいと layer ごとの directory が肥大化しやすい</td>
+              </tr>
+              <tr>
+                <td>Clean Architecture</td>
+                <td>domain / use case を framework や DB から独立させる</td>
+                <td>長期運用、複雑な業務 rule、testability 重視</td>
+                <td>小規模では抽象化が過剰になりやすい</td>
+              </tr>
+              <tr>
+                <td>Hexagonal Architecture</td>
+                <td>inbound / outbound adapter を分ける</td>
+                <td>外部 API、message queue、複数 entrypoint がある system</td>
+                <td>adapter / port の命名と粒度がぶれると理解しにくい</td>
+              </tr>
+              <tr>
+                <td>DDD / Modular Monolith</td>
+                <td>業務領域ごとに module を分ける</td>
+                <td>中規模以上の業務 application</td>
+                <td>境界づけが曖昧だと module 間依存が崩れる</td>
+              </tr>
+              <tr>
+                <td>MVC / MVT</td>
+                <td>framework の規約に沿って素早く作る</td>
+                <td>Django、admin、CRUD、短期開発</td>
+                <td>view / model に logic が集まりやすい</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>初心者向けの読み順</h3>
+        <pre><code>router / controller
+  -&gt; service / use case
+    -&gt; domain
+    -&gt; repository
+      -&gt; database / external service</code></pre>
+
+        <h3>必須最小構成</h3>
+        <pre><code>src/
+  modules/
+    users/
+      router_or_controller.*
+      schemas_or_dto.*
+      service.*
+      model_or_entity.*
+    orders/
+      router_or_controller.*
+      schemas_or_dto.*
+      service.*
+      model_or_entity.*
+  shared/
+    config.*
+    database.*
+    security.*
+    errors.*</code></pre>
+
+        <h3>拡張構成</h3>
+        <pre><code>src/
+  modules/
+    users/
+      router_or_controller.*
+      schemas_or_dto.*
+      service.*
+      repository.*
+      model_or_entity.*
+      domain.*
+  shared/
+    config.*
+    database.*
+    security.*
+    errors.*</code></pre>
+        <p>最初から <code>domain.*</code> や <code>repository.*</code> を作る必要はない。DB query が複雑になったら <code>repository.*</code>、業務 rule が濃くなったら <code>domain.*</code> を追加する。</p>
+      </section>
+
+      <section class="section" id="fastapi">
+        <h2>FastAPI</h2>
+        <p>小規模では layer-first でも始めやすいが、長期運用では feature/module first の方が feature 単位の変更を追いやすい。</p>
+        <div class="two-col">
+          <div>
+            <h3>一般的構造</h3>
+            <pre><code>app/
+  main.py
+  api/
+    routes/
+      users.py
+  schemas/
+    user.py
+  services/
+    user_service.py
+  repositories/
+    user_repository.py
+  models/
+    user.py
+  core/
+    config.py
+  db/
+    session.py</code></pre>
+          </div>
+          <div>
+            <h3>推奨構造</h3>
+            <pre><code>app/
+  main.py
+  modules/
+    users/
+      router.py
+      schemas.py
+      service.py
+      repository.py
+      models.py
+      domain.py
+  shared/
+    config.py
+    db.py
+    security.py
+    errors.py</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="django">
+        <h2>Django</h2>
+        <p>Django は app 単位で分ける設計が基本である。単純な query は ORM を直接使い、複雑な read は <code>selectors.py</code>、状態変更や transaction を伴う write は <code>services.py</code> に寄せる。</p>
+        <div class="two-col">
+          <div>
+            <h3>一般的構造</h3>
+            <pre><code>project/
+  config/
+    settings.py
+    urls.py
+  users/
+    models.py
+    views.py
+    urls.py
+    serializers.py
+    tests.py</code></pre>
+          </div>
+          <div>
+            <h3>拡張構造</h3>
+            <pre><code>users/
+  models.py
+  urls.py
+  views.py
+  serializers.py
+  services.py
+  selectors.py
+  permissions.py
+  tests/</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="spring">
+        <h2>Spring Boot</h2>
+        <p>小規模では layer-first が分かりやすい。大規模化すると package by feature の方が feature 単位で読み切りやすい。</p>
+        <div class="two-col">
+          <div>
+            <h3>layer-first</h3>
+            <pre><code>src/main/java/com/example/app/
+  controller/
+    UserController.java
+  service/
+    UserService.java
+  repository/
+    UserRepository.java
+  entity/
+    User.java
+  dto/
+    UserRequest.java
+    UserResponse.java</code></pre>
+          </div>
+          <div>
+            <h3>package by feature</h3>
+            <pre><code>src/main/java/com/example/app/
+  user/
+    UserController.java
+    UserService.java
+    UserRepository.java
+    UserEntity.java
+    UserRequest.java
+    UserResponse.java
+  shared/
+    config/
+    exception/
+    security/</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="frontend">
+        <h2>Frontend</h2>
+        <h3>代表的な architecture style</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Style</th>
+                <th scope="col">目的</th>
+                <th scope="col">向いている application</th>
+                <th scope="col">注意点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Component-based</td>
+                <td>UI を component として分割し再利用する</td>
+                <td>React application 全般</td>
+                <td><code>components/</code> が何でも置き場になりやすい</td>
+              </tr>
+              <tr>
+                <td>Container / Presentational</td>
+                <td>data fetching / state と表示 component を分ける</td>
+                <td>中規模 SPA、UI test を書きたい application</td>
+                <td>hooks や server component の普及により厳密分離は必須ではない</td>
+              </tr>
+              <tr>
+                <td>Feature-based</td>
+                <td>feature 単位で UI、hooks、API、types をまとめる</td>
+                <td>中規模以上の SPA、業務 application</td>
+                <td><code>shared</code> に逃がす基準が必要</td>
+              </tr>
+              <tr>
+                <td>Atomic Design</td>
+                <td>UI component の粒度を整理する</td>
+                <td>design system、共通 UI が多い application</td>
+                <td>app 全体の構造にすると分類で迷いやすい</td>
+              </tr>
+              <tr>
+                <td>Next.js App Router</td>
+                <td>routing、layout、server/client boundary を file system で表現する</td>
+                <td>Next.js application</td>
+                <td><code>app/</code> に業務 logic を詰め込むと肥大化する</td>
+              </tr>
+              <tr>
+                <td>Feature-Sliced Design 系</td>
+                <td><code>app</code>、<code>pages</code>、<code>features</code>、<code>entities</code>、<code>shared</code> で責務を分ける</td>
+                <td>大規模 frontend、複数 team 開発</td>
+                <td>ルールが多く、小規模では重くなりやすい</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>初心者向けの読み順</h3>
+        <pre><code>route / page
+  -&gt; feature
+    -&gt; feature component / hook / api
+      -&gt; shared ui / shared api / shared lib</code></pre>
+
+        <h3>必須最小構成</h3>
+        <pre><code>src/
+  app/
+  features/
+    auth/
+      AuthPage.tsx
+      api.ts
+      types.ts
+    users/
+      UsersPage.tsx
+      api.ts
+      types.ts
+  shared/
+    ui/
+    api/
+    lib/</code></pre>
+
+        <h3>拡張構成</h3>
+        <pre><code>src/
+  app/
+    routes_or_pages/
+    providers/
+    layout/
+  features/
+    users/
+      components/
+      hooks/
+      api.*
+      types.*
+  entities/
+    user/
+      model.*
+      types.*
+  shared/
+    ui/
+    api/
+    lib/
+    hooks/
+    types/</code></pre>
+      </section>
+
+      <section class="section" id="react">
+        <h2>React</h2>
+        <p>小規模では <code>components/</code>、<code>pages/</code>、<code>hooks/</code> から始めてもよい。中規模以上では feature-based に寄せ、<code>features/users</code> を見れば users 画面で使う component、hooks、API がまとまっている状態を目指す。</p>
+        <pre><code>src/
+  app/
+    App.tsx
+    router.tsx
+    providers.tsx
+  features/
+    auth/
+      components/
+      hooks/
+      api.ts
+      types.ts
+    users/
+      components/
+      hooks/
+      api.ts
+      types.ts
+  shared/
+    ui/
+      Button.tsx
+      Modal.tsx
+    api/
+      client.ts
+    lib/
+      date.ts</code></pre>
+      </section>
+
+      <section class="section" id="nextjs">
+        <h2>Next.js</h2>
+        <p>App Router では <code>app/</code> が routing と layout の source of truth になる。<code>app/</code> は route、metadata、layout、loading/error boundary、server/client composition に寄せ、業務 logic は <code>features</code> に置く。</p>
+        <pre><code>src/
+  app/
+    layout.tsx
+    page.tsx
+    users/
+      page.tsx
+      [id]/
+        page.tsx
+  features/
+    users/
+      components/
+      api.ts
+      hooks.ts
+      types.ts
+  entities/
+    user/
+      model.ts
+      types.ts
+  shared/
+    ui/
+    api/
+    lib/
+    types/</code></pre>
+      </section>
+
+      <section class="section" id="atomic">
+        <h2>Atomic Design</h2>
+        <p>Atomic Design は UI component の粒度を <code>atoms</code>、<code>molecules</code>、<code>organisms</code>、<code>templates</code>、<code>pages</code> で整理する考え方である。ただし app 全体の directory structure にすると分類判断で迷いやすい。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Layer</th>
+                <th scope="col">例</th>
+                <th scope="col">役割</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>atoms</code></td>
+                <td><code>Button</code>, <code>Input</code>, <code>Label</code></td>
+                <td>これ以上分けにくい最小 UI</td>
+              </tr>
+              <tr>
+                <td><code>molecules</code></td>
+                <td><code>SearchBox</code>, <code>FormField</code></td>
+                <td>複数 atoms を組み合わせた小さな UI</td>
+              </tr>
+              <tr>
+                <td><code>organisms</code></td>
+                <td><code>Header</code>, <code>UserTable</code></td>
+                <td>画面上の意味ある領域</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>実務では Atomic Design を <code>shared/ui</code> の中だけで使う方が扱いやすい。業務 feature に強く依存する component は <code>features/&lt;feature&gt;/components</code> に置く。</p>
+        <pre><code>src/
+  features/
+    users/
+      components/
+        UserList.tsx
+        UserCard.tsx
+  shared/
+    ui/
+      atoms/
+        Button.tsx
+        Input.tsx
+      molecules/
+        FormField.tsx
+        SearchBox.tsx</code></pre>
+      </section>
+
+      <section class="section" id="recommendation">
+        <h2>最終推奨</h2>
+        <div class="two-col">
+          <div>
+            <h3>Backend</h3>
+            <pre><code>src/
+  modules/
+    &lt;feature&gt;/
+      router_or_controller.*
+      schemas_or_dto.*
+      service.*
+      model_or_entity.*
+  shared/
+    config.*
+    database.*
+    security.*
+    errors.*</code></pre>
+            <ul>
+              <li>HTTP entrypoint は <code>router_or_controller</code> に置く。</li>
+              <li>application の操作単位は <code>service</code> に置く。</li>
+              <li>DB access が複雑になったら <code>repository</code> を追加する。</li>
+              <li>業務 rule が濃くなったら <code>domain</code> を追加する。</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Frontend</h3>
+            <pre><code>src/
+  app/
+  features/
+    &lt;feature&gt;/
+      components_or_page.*
+      api.*
+      types.*
+  shared/
+    ui/
+    api/
+    lib/</code></pre>
+            <ul>
+              <li>route / page composition は <code>app</code> に置く。</li>
+              <li>業務機能・業務まとまりは <code>features</code> に置く。</li>
+              <li>feature 非依存の UI、API client、utility は <code>shared</code> に置く。</li>
+              <li><code>entities</code> や Atomic Design layer は必要になった時に増やす。</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>選定の目安</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">状況</th>
+                <th scope="col">Backend の目安</th>
+                <th scope="col">Frontend の目安</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>小規模 CRUD</td>
+                <td>Layered / MVC でよい</td>
+                <td><code>components</code> / <code>pages</code> から開始してよい</td>
+              </tr>
+              <tr>
+                <td>中規模業務 application</td>
+                <td>feature/module first + layer</td>
+                <td>feature-based + <code>shared</code></td>
+              </tr>
+              <tr>
+                <td>複雑な業務 rule</td>
+                <td>Clean Architecture / DDD 寄り</td>
+                <td><code>features</code> と <code>entities</code> を分ける</td>
+              </tr>
+              <tr>
+                <td>外部連携が多い</td>
+                <td>Hexagonal Architecture を検討</td>
+                <td><code>shared/api</code> と feature API を分ける</td>
+              </tr>
+              <tr>
+                <td>design system が重要</td>
+                <td>backend には直接関係しない</td>
+                <td>Atomic Design を <code>shared/ui</code> に限定して使う</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lead">重要なのは、最初から最大構成を作ることではない。読む順番が明確で、変更対象が feature 単位で見つかり、共通化の置き場が決まっている構造から始めることである。</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
